@@ -1,0 +1,61 @@
+[
+ {
+  "mark": "02 附和不打断，真打断才停"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "effect give {P} resistance 1200 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 1200 1 true"
+ },
+ {
+  "mc": "time set 1000"
+ },
+ {
+  "say": "Moss，第一天晚上怎么安全过夜？详细说说。"
+ },
+ {
+  "until": "Moss 开始说话",
+  "timeout": 20
+ },
+ {
+  "wait": 4
+ },
+ {
+  "say": "嗯嗯。"
+ },
+ {
+  "wait": 3
+ },
+ {
+  "say": "对对对。"
+ },
+ {
+  "wait": 3
+ },
+ {
+  "say": "等一下，我想换个问题。"
+ },
+ {
+  "until": "Moss 说完了|被打断|被中止",
+  "from": "now",
+  "timeout": 20
+ },
+ {
+  "wait": 2
+ },
+ {
+  "say": "你看看我手里现在拿的是什么？"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "mark": "结束"
+ }
+]

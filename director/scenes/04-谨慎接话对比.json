@@ -1,0 +1,63 @@
+[
+ {
+  "mark": "04 同一组画面换成谨慎接话"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "effect give {P} resistance 1200 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 1200 1 true"
+ },
+ {
+  "session": {
+   "scenario": {
+    "preset": "cautious",
+    "description": "和玩家一起玩我的世界生存模式，玩家这会儿在专心操作，不怎么说话。"
+   }
+  }
+ },
+ {
+  "mc": "time set 12800"
+ },
+ {
+  "say": "Moss，我先专心玩一会儿，有事你叫我。"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 30
+ },
+ {
+  "wait": 3
+ },
+ {
+  "mark": "刷苦力怕（玩家不说话）"
+ },
+ {
+  "mc": "execute at {P} run summon creeper ^ ^ ^7"
+ },
+ {
+  "wait": 20
+ },
+ {
+  "mc": "execute at {P} run kill @e[type=creeper,distance=..40]"
+ },
+ {
+  "mark": "脚前放岩浆（玩家不说话）"
+ },
+ {
+  "mc": "execute at {P} run fill ^-1 ^-1 ^2 ^1 ^-1 ^4 lava"
+ },
+ {
+  "wait": 20
+ },
+ {
+  "mc": "execute at {P} run fill ^-1 ^-1 ^2 ^1 ^-1 ^4 stone"
+ },
+ {
+  "mark": "结束"
+ }
+]

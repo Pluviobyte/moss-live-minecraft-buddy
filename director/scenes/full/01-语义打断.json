@@ -1,0 +1,202 @@
+[
+ {
+  "mark": "01 语义打断 + 断点续说（平原花海，清晨）"
+ },
+ {
+  "mc": "tp Moss 59 71 -62"
+ },
+ {
+  "mc": "tp {P} 64 71 -63 facing entity Moss eyes"
+ },
+ {
+  "mc": "time set 1000"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:tall_grass"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give Moss regeneration 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss fire_resistance 3600 0 true"
+ },
+ {
+  "wait": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "shot": "01-开场"
+ },
+ {
+  "say": "Moss，跟着我，我们去前面看看。"
+ },
+ {
+  "until": "调用工具 follow_player|Moss 说完了",
+  "from": "now",
+  "timeout": 12
+ },
+ {
+  "walk": "w",
+  "secs": 3.5
+ },
+ {
+  "look": [
+   -350,
+   0,
+   900
+  ]
+ },
+ {
+  "walk": "w",
+  "secs": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 1100
+ },
+ {
+  "shot": "01-Moss跟上来"
+ },
+ {
+  "say": "Moss，跟我讲讲铁镐怎么做吧，从挖铁矿开始讲。"
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "track": "Moss",
+  "secs": 8,
+  "bg": true
+ },
+ {
+  "wait": 6
+ },
+ {
+  "mc": "execute at {P} rotated as {P} rotated ~ 0 run summon zombie ^1 ^ ^-5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}"
+ },
+ {
+  "wait": 1.2
+ },
+ {
+  "track": "stop"
+ },
+ {
+  "say": "等一下！后面有僵尸！",
+  "nowait": true
+ },
+ {
+  "face": "zombie",
+  "ms": 650
+ },
+ {
+  "track": "zombie",
+  "secs": 12,
+  "bg": true
+ },
+ {
+  "until": "被打断|被中止",
+  "from": "say",
+  "timeout": 8
+ },
+ {
+  "shot": "01-回头看僵尸"
+ },
+ {
+  "until": "任务结束 fight_monster",
+  "from": "scene",
+  "timeout": 25
+ },
+ {
+  "shot": "01-Moss打完"
+ },
+ {
+  "track": "stop"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "wait": 1.5
+ },
+ {
+  "say": "好了，解决了。你刚才铁镐讲到哪了？接着说。"
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "view": "back"
+ },
+ {
+  "shot": "01-续说-背后视角"
+ },
+ {
+  "wait": 6
+ },
+ {
+  "view": "first"
+ },
+ {
+  "track": "Moss",
+  "secs": 40,
+  "bg": true
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 60
+ },
+ {
+  "track": "stop"
+ },
+ {
+  "wait": 2
+ }
+]

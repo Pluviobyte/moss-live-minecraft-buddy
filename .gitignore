@@ -1,0 +1,51 @@
+# 密钥和本地配置
+.env
+.env.*
+!.env.example
+*.key
+
+# 依赖
+node_modules/
+
+# 运行产物
+logs/
+*.log
+console.in
+console.out
+bridge/test/output/
+bridge/lines/
+director/recordings/
+director/记录/
+director/keys
+director/mossrec
+demo-cards/out/
+
+# 我的世界服务器（服务端本体、世界存档、玩家数据都不进仓库）
+server/server.jar
+server/eula.txt
+server/world/
+server/libraries/
+server/versions/
+server/usercache.json
+server/ops.json
+server/whitelist.json
+server/banned-*.json
+
+# 启动器参数里有登录令牌
+mc-argv.json
+.chrome-moss/
+
+# 剪辑素材和产物
+edit/配音*/
+edit/中间/
+*.mp4
+*.mov
+*.mkv
+*.wav
+
+# 生成数据流图用的字体（OFL，自行下载）
+assets/src/fonts/
+
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,86 @@
+[
+ {
+  "mark": "00 准备"
+ },
+ {
+  "mc": "gamerule spawn_mobs false"
+ },
+ {
+  "mc": "gamerule mob_griefing false"
+ },
+ {
+  "mc": "gamerule advance_time false"
+ },
+ {
+  "mc": "gamerule advance_weather false"
+ },
+ {
+  "mc": "gamerule fire_spread_radius_around_player 0"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "difficulty easy"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give {P} resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give {P} fire_resistance 3600 0 true"
+ },
+ {
+  "mc": "effect give {P} regeneration 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "item replace entity {P} weapon.mainhand with minecraft:stone_sword"
+ },
+ {
+  "session": {
+   "scenario": {
+    "preset": "eager",
+    "description": "和玩家一起玩我的世界生存模式，看着画面陪玩、帮忙。"
+   },
+   "idle_timeout_s": 0
+  }
+ }
+]

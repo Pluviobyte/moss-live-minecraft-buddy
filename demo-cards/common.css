@@ -1,0 +1,12 @@
+:root{--bg:#17171A;--ink:#F3EEE6;--mut:#9A958D;--acc:#EC8558;--red:#FF6363;--panel:#202024;--line:#34343A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{background:var(--bg);background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:60px 60px;color:var(--ink);font-family:-apple-system,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;position:relative}
+.title{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:54px;font-weight:700;letter-spacing:.02em}
+.title b{color:var(--acc)}
+.win{position:absolute;background:#1E1E22;border:1px solid #3A3A40;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden}
+.bar{height:44px;background:#2A2A2F;display:flex;align-items:center;padding:0 16px;gap:8px;border-bottom:1px solid #3A3A40;font-size:17px;color:#B8B3AA}
+.dot{width:13px;height:13px;border-radius:50%}
+.d1{background:#FF5F57}.d2{background:#FEBC2E}.d3{background:#28C840}
+.bar .name{flex:1;text-align:center;margin-right:60px}
+.mono{font-family:Menlo,"SF Mono","PingFang SC",monospace}

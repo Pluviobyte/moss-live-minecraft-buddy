@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="term.css">
+<style>
+#ed{left:90px;top:140px;width:1180px;height:800px}
+.tabs{height:44px;background:#2A2A2F;display:flex;align-items:flex-end;padding-left:110px;border-bottom:1px solid #3A3A40;position:absolute;left:0;right:0;top:0}
+.tabs .dots{position:absolute;left:16px;top:15px;display:flex;gap:8px}
+.ftab{background:#1E1E22;color:#E8E3DA;font-size:18px;padding:9px 22px;border:1px solid #3A3A40;border-bottom:none;border-radius:8px 8px 0 0;margin-bottom:-1px}
+.ftab i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#9A958D;margin-right:10px;vertical-align:1px}
+.code{position:absolute;top:44px;left:0;right:0;bottom:0;padding:18px 0;font-size:22.5px;line-height:1.58}
+.cl{display:flex;white-space:pre;border-left:4px solid transparent}
+.cl .no{width:64px;text-align:right;padding-right:22px;color:#5A5751;flex:none}
+.cl.hl{background:rgba(236,133,88,.13);border-left-color:var(--acc)}
+.k{color:#EC8558}.s{color:#E9C9A8}.c{color:#6E6A64;font-style:italic}.p{color:#A9C7F5}.n{color:#F3B27A}.f{color:#F3EEE6;font-weight:600}
+#cur{display:inline-block;width:3px;height:26px;background:#F3EEE6;vertical-align:-5px}
+</style></head><body>
+<div class="title" id="ttl">接上 <b>MOSS-Live 1.1</b>，要写的就这几段</div>
+<div class="win" id="ed"><div class="tabs"><div class="dots"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div><div class="ftab"><i></i>server.mjs</div></div><div class="code mono" id="code"></div></div>
+<div id="notes"></div>
+<script>
+const SRC = [
+['c','// ① 连上 MOSS-Live 1.1（WebSocket，实时音视频）'],
+['','const moss = new WebSocket(\'wss://api.mosi.cn/v1/realtime?model=moss-live-1.1\', {'],
+['','  headers: { Authorization: `Bearer ${process.env.MOSS_API_KEY}` },'],
+['','})'],
+['',''],
+['c','// ② 告诉它：你是谁、在什么场景、手里有哪些工具'],
+['','mossSend({ action: \'session.update\', session: {'],
+['','  persona: { name: \'Moss\', prompt: \'你是玩家在我的世界里的 AI 搭子…\' },'],
+['','  scenario: { preset: \'eager\' },   // 看到危险主动提醒'],
+['','  tools: ['],
+['','    { name: \'follow_player\', execution_mode: \'sync\' },'],
+['','    { name: \'build_hut\',     execution_mode: \'async_effect\' },'],
+['','    { name: \'fight_monster\', execution_mode: \'async_effect\' },'],
+['','  ],'],
+['','  idle_timeout_s: 10, wake_policy: { type: \'speech\' },   // 待机 / 唤醒'],
+['','} })'],
+['',''],
+['c','// ③ 共享游戏画面：每秒 5 帧'],
+['','mossSend({ action: \'media.configure\','],
+['','  video: { stream: { codecs: [\'vp8\'], fps: 5 } } })'],
+]
+const KW = /\b(const|new|process)\b/g
+function hi(line, kind) {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  if (kind === 'c') return `<span class="c">${esc(line)}</span>`
+  let out = '', i = 0
+  const re = /(\/\/.*$)|('[^']*'?|`[^`]*`?)|\b(const|new)\b|\b(\d+)\b|\b([a-z_]+)(?=:)|\b(mossSend|WebSocket)\b/g
+  let m
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(i, m.index))
+    const [t] = m
+    const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : m[4] ? 'n' : m[5] ? 'p' : 'f'
+    out += `<span class="${cls}">${esc(t)}</span>`; i = m.index + t.length
+  }
+  return out + esc(line.slice(i))
+}
+const code = document.getElementById('code')
+const rows = SRC.map(([k, s], i) => { const d = document.createElement('div'); d.className = 'cl'; d.innerHTML = `<span class="no">${i + 1}</span><span class="tx"></span>`; code.appendChild(d); return { d, k, s } })
+// 打字：按字符数分配时间；OPT.starts 给每一段（①②③）的开始时间，OPT.notes 覆盖右侧标注
+const O = window.OPT || {}
+const T0 = 0.6, CPS = 95
+const SEC = [0, 5, 17]   // ①②③ 注释行的行号
+let acc = T0; rows.forEach((r, i) => { const si = SEC.indexOf(i); if (si >= 0 && O.starts) acc = Math.max(acc, O.starts[si]); r.t0 = acc; acc += Math.max(0.12, r.s.length / CPS) + (r.s === '' ? 0.05 : 0.08); r.t1 = acc })
+const TYPED = acc
+const NOTES = O.notes || [
+  [TYPED + 0.3, [8], '<b>积极</b>模式', '看到危险不等你问'],
+  [TYPED + 2.0, [11, 12], '耗时的活放<b>后台</b>', 'async_effect：先答应，干完再汇报'],
+  [TYPED + 3.7, [14], '<b>待机 / 唤醒</b>', '一个参数打开'],
+]
+const notesEl = document.getElementById('notes')
+NOTES.forEach((N) => { const n = document.createElement('div'); n.className = 'note'; n.innerHTML = `<div class="nb">${N[2]}</div><div class="ns">${N[3]}</div>`; notesEl.appendChild(n); N.el = n })
+const cl = (x) => Math.max(0, Math.min(1, x)), ease = (x) => 1 - Math.pow(1 - cl(x), 3)
+window.DUR = O.dur || TYPED + 6.5
+window.render = (t) => {
+  document.getElementById('ttl').style.opacity = ease(t / 0.5)
+  document.getElementById('cur')?.remove()
+  let curRow = rows[0], curN = 0
+  rows.forEach((r) => {
+    const n = t <= r.t0 ? 0 : t >= r.t1 ? r.s.length : Math.round((t - r.t0) / (r.t1 - r.t0) * r.s.length)
+    r.d.style.visibility = t >= r.t0 ? 'visible' : 'hidden'
+    r.d.querySelector('.tx').innerHTML = hi(r.s.slice(0, n), r.k)
+    if (t >= r.t0) { curRow = r; curN = n }
+  })
+  const c = document.createElement('span'); c.id = 'cur'; c.style.opacity = (t < TYPED || Math.floor(t * 2) % 2 === 0) ? 1 : 0
+  curRow.d.querySelector('.tx').appendChild(c)
+  const cur = NOTES.filter((N) => t >= N[0]).pop()
+  rows.forEach((r, i) => r.d.classList.toggle('hl', !!cur && cur[1].includes(i)))
+  NOTES.forEach((N) => { const k = ease((t - N[0]) / 0.45); N.el.style.display = t >= N[0] ? '' : 'none'; N.el.style.opacity = k; N.el.style.transform = `translateX(${(1 - k) * 40}px)`; N.el.classList.toggle('old', cur && cur !== N && t >= N[0]) })
+}
+window.render(0)
+</script></body></html>

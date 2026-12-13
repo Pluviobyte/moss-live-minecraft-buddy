@@ -1,0 +1,70 @@
+[
+ {
+  "mark": "05 边聊边做事"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "effect give {P} resistance 1200 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 1200 1 true"
+ },
+ {
+  "mc": "time set 1000"
+ },
+ {
+  "session": {
+   "scenario": {
+    "preset": "eager"
+   }
+  }
+ },
+ {
+  "say": "Moss，去帮我盖个小屋，木头不够就自己去砍。"
+ },
+ {
+  "until": "调用工具 (build_hut|collect_wood)",
+  "timeout": 20
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 30
+ },
+ {
+  "wait": 5
+ },
+ {
+  "say": "对了，你觉得我先挖矿还是先种地？"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "wait": 4
+ },
+ {
+  "say": "那第一晚最要注意什么？"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "until": "任务结束 build_hut",
+  "timeout": 300
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "mark": "结束"
+ }
+]

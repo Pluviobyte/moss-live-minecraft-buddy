@@ -1,0 +1,179 @@
+[
+ {
+  "mark": "05 边聊边做事（热带草原，上午）"
+ },
+ {
+  "mc": "fill 156 74 53 168 82 65 minecraft:air replace minecraft:oak_planks"
+ },
+ {
+  "mc": "tp Moss 162 75 64"
+ },
+ {
+  "mc": "tp {P} 171 79 69 facing entity Moss eyes"
+ },
+ {
+  "mc": "time set 2000"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:tall_grass"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give Moss regeneration 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss fire_resistance 3600 0 true"
+ },
+ {
+  "wait": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "mc": "clear Moss"
+ },
+ {
+  "mc": "give Moss minecraft:oak_log 20"
+ },
+ {
+  "say": "Moss，帮我在这儿盖个小屋吧。"
+ },
+ {
+  "until": "调用工具 build_hut",
+  "from": "now",
+  "timeout": 20
+ },
+ {
+  "track": "Moss",
+  "secs": 12,
+  "bg": true
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "say",
+  "timeout": 30
+ },
+ {
+  "wait": 4
+ },
+ {
+  "shot": "05-Moss开始盖"
+ },
+ {
+  "track": "Moss",
+  "secs": 20,
+  "bg": true
+ },
+ {
+  "say": "对了，你觉得我先挖矿还是先种地？"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "view": "back"
+ },
+ {
+  "shot": "05-边干活边聊"
+ },
+ {
+  "wait": 4
+ },
+ {
+  "view": "first"
+ },
+ {
+  "track": "Moss",
+  "secs": 20,
+  "bg": true
+ },
+ {
+  "say": "那第一晚最要注意什么？"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "track": "Moss",
+  "secs": 180,
+  "bg": true
+ },
+ {
+  "until": "任务结束 build_hut",
+  "from": "scene",
+  "timeout": 180
+ },
+ {
+  "track": "stop"
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "shot": "05-小屋盖好"
+ },
+ {
+  "wait": 3
+ },
+ {
+  "view": "back"
+ },
+ {
+  "look": [
+   800,
+   0,
+   3000
+  ]
+ },
+ {
+  "wait": 1
+ },
+ {
+  "view": "first"
+ },
+ {
+  "wait": 2
+ }
+]

@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>Moss · AI 搭子</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg, #1b1b1d); }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #setup { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.6);
+    font-family: -apple-system, "PingFang SC", sans-serif; color: #fff; }
+  #setup .card { width: min(440px, 88vw); padding: 28px 28px 22px; border-radius: 18px; background: #26262a; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+  #setup h1 { margin: 0 0 18px; font-size: 20px; }
+  #setup button { display: block; width: 100%; margin: 0; padding: 14px; border: 0; border-radius: 12px; font-size: 17px; font-weight: 700;
+    font-family: inherit; background: #ff7a59; color: #1b1b1d; cursor: pointer; }
+  #setup button:disabled { background: #3a3a40; color: #9a9aa2; cursor: default; }
+  #setup p { margin: 8px 2px 18px; font-size: 13px; line-height: 1.6; color: #b9b9c0; }
+  #state { min-height: 20px; font-size: 13px; color: #ffb39f; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="setup"><div class="card">
+  <h1>Moss · 我的世界 AI 搭子</h1>
+  <button id="s1">① 选游戏窗口，开始</button>
+  <p>弹出的列表里点「窗口」，选 Minecraft。Moss 只看这个窗口，看不到别的。</p>
+  <button id="s2">② 打开悬浮小窗</button>
+  <p>把小窗拖到游戏右上角，然后切回游戏就行。<b>这个页面别关</b>，声音和麦克风都在这里。</p>
+  <div id="state"></div>
+</div></div>
+<script>
+// ===== 参数 =====
+// ?bg=green 绿幕抠像；?mic=0 不开麦（测试用）；?test=1 记录口型数据；?subs=0 不显示字幕
+const Q = new URLSearchParams(location.search)
+const BG = Q.get('bg') === 'green' ? '#00b140' : (Q.get('bg') || '#1b1b1d')
+document.documentElement.style.setProperty('--bg', BG)
+const USE_MIC = Q.get('mic') !== '0'
+const TEST = Q.get('test') === '1'
+const SHOW_SUBS = Q.get('subs') !== '0'
+const LOOK = Q.get('look') || 'mc' // 形象：mc 我的世界像素风女生（默认）；girl 二次元少女；block 原来的珊瑚色方块
+const WS_URL = Q.get('ws') || `ws://${location.host}/ws`
+
+const C = { coral: '#ff7a59', coralDark: '#d9583a', ink: '#1b1b1d', cheek: '#ff9e86', leaf: '#5dbb63', leafDark: '#3f9a4a', white: '#fff7f2' }
+
+// ===== 音频：播放 MOSS 的声音，同一路信号驱动口型 =====
+let ctx, outGain, analyser, timeBuf, freqBuf
+let nextTime = 0
+const runs = new Map() // key run_id|turn_id -> { chunks: [{src,id,start,end,done}], audioDone, stopped }
+const metrics = [] // 测试用：[{t, level, mouth}]
+const marks = []   // 测试用：[{t, type}]
+window.__metrics = metrics
+window.__marks = marks
+
+function ensureAudio() {
+  if (ctx) return
+  ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' })
+  outGain = ctx.createGain()
+  analyser = ctx.createAnalyser()
+  analyser.fftSize = 1024
+  analyser.smoothingTimeConstant = 0
+  timeBuf = new Float32Array(analyser.fftSize)
+  freqBuf = new Uint8Array(analyser.frequencyBinCount)
+  outGain.connect(analyser)
+  analyser.connect(ctx.destination)
+}
+const nowMs = () => (ctx ? ctx.currentTime * 1000 : performance.now())
+
+function playChunk(meta, pcm) {
+  ensureAudio()
+  const key = meta.run_id + '|' + meta.turn_id
+  let run = runs.get(key)
+  if (!run) { run = { meta, chunks: [], audioDone: false, stopped: false }; runs.set(key, run) }
+  if (run.stopped) return
+  const i16 = new Int16Array(pcm)
+  const buf = ctx.createBuffer(1, i16.length, 48000)
+  const ch = buf.getChannelData(0)
+  for (let i = 0; i < i16.length; i++) ch[i] = i16[i] / 32768
+  const src = ctx.createBufferSource()
+  src.buffer = buf
+  src.connect(outGain)
+  const start = Math.max(ctx.currentTime + 0.02, nextTime)
+  src.start(start)
+  nextTime = start + buf.duration
+  const c = { src, id: meta.chunk_id, start, end: start + buf.duration, done: false }
+  run.chunks.push(c)
+  src.onended = () => {
+    if (run.stopped || c.done) return
+    c.done = true
+    send({ type: 'chunk_completed', run_id: meta.run_id, turn_id: meta.turn_id, chunk_id: c.id })
+    maybeRunCompleted(run)
+  }
+  speakingUntil = Math.max(speakingUntil, nextTime)
+}
+function maybeRunCompleted(run) {
+  if (run.audioDone && !run.stopped && run.chunks.every((c) => c.done) && !run.completedSent) {
+    run.completedSent = true
+    send({ type: 'playback_completed', run_id: run.meta.run_id, turn_id: run.meta.turn_id })
+  }
+}
+function stopRun(run_id, turn_id) {
+  marks.push({ t: nowMs(), type: 'stop' })
+  const key = run_id + '|' + turn_id
+  const run = runs.get(key)
+  if (!run) { send({ type: 'playback_stopped', run_id, turn_id, played_audio_ms: 0 }); return }
+  const t = ctx.currentTime
+  run.stopped = true
+  let partial = 0
+  for (const c of run.chunks) {
+    if (!c.done && c.end <= t) { // 已经播完但 onended 还没触发的，先补回执
+      c.done = true
+      send({ type: 'chunk_completed', run_id, turn_id, chunk_id: c.id })
+    } else if (!c.done && c.start < t) {
+      partial = Math.round((t - c.start) * 1000)
+    }
+    try { c.src.stop() } catch {}
+  }
+  // 清空排在后面的声音：把接下来的播放时间拉回现在
+  nextTime = ctx.currentTime
+  speakingUntil = 0
+  mouth = 0 // 声音一停，嘴立刻合上，不等音量慢慢回落
+  holdClosedUntil = performance.now() + 60
+  send({ type: 'playback_stopped', run_id, turn_id, played_audio_ms: partial, reason: 'response.audio.stop' })
+}
+
+// ===== 麦克风：16 kHz 单声道 PCM16，每 20 ms 一帧发给中转程序 =====
+async function startMic() {
+  ensureAudio()
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
+  const code = `
+  class Down extends AudioWorkletProcessor {
+    constructor(){ super(); this.ratio = sampleRate/16000; this.acc = 0; this.out = new Int16Array(320); this.n = 0 }
+    process(inputs){
+      const x = inputs[0][0]; if(!x) return true
+      for (let i=0;i<x.length;i++){
+        this.acc += 1
+        if (this.acc >= this.ratio){ this.acc -= this.ratio
+          const v = Math.max(-1, Math.min(1, x[i])); this.out[this.n++] = v*32767
+          if (this.n === 320){ this.port.postMessage(this.out.buffer.slice(0)); this.n = 0 }
+        }
+      }
+      return true
+    }
+  }
+  registerProcessor('down16k', Down)`
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })))
+  const node = new AudioWorkletNode(ctx, 'down16k')
+  node.port.onmessage = (e) => { if (ws?.readyState === 1) ws.send(e.data) }
+  ctx.createMediaStreamSource(stream).connect(node)
+  micOn = true
+}
+
+// ===== 和中转程序通信 =====
+let ws, pendingMeta = null, micOn = false
+let subtitle = { text: '', at: 0 }, userText = { text: '', at: 0 }
+let playerLine = { text: '', at: 0, who: '我' } // 注入的玩家台词：播出来并显示字幕
+let task = null // { text }
+let speakingUntil = 0
+function send(o) { if (ws?.readyState === 1) ws.send(JSON.stringify(o)) }
+function connect() {
+  ws = new WebSocket(WS_URL)
+  ws.binaryType = 'arraybuffer'
+  ws.onmessage = (e) => {
+    if (typeof e.data !== 'string') {
+      if (pendingMeta) { playChunk(pendingMeta, e.data); pendingMeta = null }
+      return
+    }
+    const m = JSON.parse(e.data)
+    if (m.type === 'audio_ctx') pendingMeta = m
+    else if (m.type === 'audio_done') {
+      const run = runs.get(m.run_id + '|' + m.turn_id)
+      if (run) { run.audioDone = true; maybeRunCompleted(run) }
+      else send({ type: 'playback_completed', run_id: m.run_id, turn_id: m.turn_id })
+    }
+    else if (m.type === 'audio_stop') stopRun(m.run_id, m.turn_id)
+    else if (m.type === 'subtitle') { if (m.role === 'assistant') subtitle = { text: m.text, at: performance.now() }; else userText = { text: m.text, at: performance.now() } }
+    else if (m.type === 'task') task = m.text ? { text: m.text } : null
+    else if (m.type === 'player_line') playPlayerLine(m)
+    else if (m.type === 'mark') marks.push({ t: nowMs(), type: m.name })
+    else if (m.type === 'video_config') { videoConfig = m.config; onVideoConfig() }
+  }
+  ws.onclose = () => setTimeout(connect, 1000)
+}
+
+// ===== 共享游戏画面：采集屏幕 → VP8 编码 → 按 MOSS 视频包格式发给中转程序 =====
+// 包格式：1 字节类型(0x06 屏幕) + 8 字节采集时间(中转程序会填) + 1 字节标志(bit0 关键帧) + 编码数据
+let videoConfig = null, videoOn = false
+const SCREEN_TEST = Q.get('screen') === 'test'
+let pendingTrack = null // 用户已选好的游戏窗口
+function onVideoConfig() {
+  if (!videoConfig?.codec || videoOn) return
+  if (SCREEN_TEST) startScreen(true)
+  else if (pendingTrack) startScreen(false)
+}
+async function startScreen(test) {
+  if (videoOn || !videoConfig?.codec) return
+  let track
+  if (!test && pendingTrack) { track = pendingTrack; pendingTrack = null }
+  else if (test) {
+    const tc = document.createElement('canvas'); tc.width = 1280; tc.height = 720
+    const t2 = tc.getContext('2d')
+    setInterval(() => { t2.fillStyle = `hsl(${(Date.now() / 20) % 360},55%,45%)`; t2.fillRect(0, 0, 1280, 720); t2.fillStyle = '#fff'; t2.font = '64px sans-serif'; t2.fillText('测试画面 ' + new Date().toISOString().slice(11, 23), 80, 380) }, 50)
+    track = tc.captureStream(15).getVideoTracks()[0]
+  } else {
+    const s = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false })
+    track = s.getVideoTracks()[0]
+  }
+  videoOn = true
+  const fps = Math.min(5, videoConfig.fps || 5)
+  const long = videoConfig.max_long_side || 960
+  const st = track.getSettings()
+  const sw = st.width || 1280, sh = st.height || 720
+  const k = Math.min(1, long / Math.max(sw, sh))
+  const w = Math.round(sw * k / 2) * 2, h = Math.round(sh * k / 2) * 2
+  const oc = new OffscreenCanvas(w, h), o2 = oc.getContext('2d')
+  window.__videoSent = 0
+  const enc = new VideoEncoder({
+    output: (chunk) => {
+      const buf = new Uint8Array(10 + chunk.byteLength)
+      buf[0] = 0x06
+      buf[9] = chunk.type === 'key' ? 1 : 0
+      chunk.copyTo(buf.subarray(10))
+      if (ws?.readyState === 1) { ws.send(buf); window.__videoSent++ }
+    },
+    error: (e) => console.warn('视频编码出错', e),
+  })
+  enc.configure({ codec: 'vp8', width: w, height: h, bitrate: (videoConfig.bitrate_kbps || 1200) * 1000, framerate: fps, latencyMode: 'realtime' })
+  send({ type: 'video_state', enabled: true })
+  track.addEventListener('ended', () => {
+    videoOn = false; send({ type: 'video_state', enabled: false })
+    if (!test) { s1.disabled = false; s1.textContent = '① 重新选游戏窗口'; setState('画面共享停了，Moss 现在看不到游戏。'); setupEl.style.display = 'flex' }
+  })
+  const reader = new MediaStreamTrackProcessor({ track }).readable.getReader()
+  let last = 0, n = 0
+  while (videoOn) {
+    const { value: frame, done } = await reader.read()
+    if (done) break
+    const now = performance.now()
+    if (now - last < 1000 / fps) { frame.close(); continue }
+    last = now
+    o2.drawImage(frame, 0, 0, w, h)
+    frame.close()
+    const vf = new VideoFrame(oc, { timestamp: Math.round(now * 1000) })
+    enc.encode(vf, { keyFrame: n % (fps * 4) === 0 }) // 每 4 秒一个关键帧
+    vf.close()
+    n++
+  }
+}
+
+// ===== 画形象 =====
+const cv = document.getElementById('c'), g = cv.getContext('2d')
+let W = 0, H = 0, DPR = 1
+let win = window // 形象画在哪个窗口：主页面，或浮窗
+function resize() { DPR = win.devicePixelRatio || 1; W = win.innerWidth; H = win.innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0) }
+addEventListener('resize', () => { if (win === window) resize() }); resize()
+
+// 渲染循环跟着当前窗口走：浮窗打开后用浮窗的刷新节奏，主页面被游戏挡住也不会卡
+let loopGen = 0
+function schedule() { const gen = loopGen; win.requestAnimationFrame((t) => { if (gen === loopGen) draw(t) }) }
+function restartLoop() { loopGen++; schedule() }
+
+// ===== 浮窗模式：Chrome 文档画中画，始终置顶，浮在游戏上 =====
+async function openPip() {
+  if (win !== window) return
+  const pw = await documentPictureInPicture.requestWindow({ width: 240, height: 280 })
+  pw.document.title = 'Moss'
+  pw.document.body.style.cssText = `margin:0;overflow:hidden;background:${BG}`
+  cv.style.cssText = 'display:block;width:100vw;height:100vh'
+  pw.document.body.append(cv)
+  win = pw; resize(); restartLoop()
+  pw.addEventListener('resize', resize)
+  pw.addEventListener('pagehide', () => {
+    document.body.prepend(cv); cv.style.cssText = ''
+    win = window; resize(); restartLoop()
+    s2.disabled = false; s2.textContent = '② 重新打开悬浮小窗'; setupEl.style.display = 'flex'
+  })
+  s2.disabled = true; s2.textContent = '② 悬浮小窗已打开 ✓'
+  setState('')
+}
+
+let mouth = 0, wide = 0.5, level = 0, holdClosedUntil = 0
+let blinkAt = performance.now() + 2500
+function sampleMouth() {
+  if (!analyser) return
+  analyser.getFloatTimeDomainData(timeBuf)
+  let s = 0
+  for (let i = 0; i < timeBuf.length; i++) s += timeBuf[i] * timeBuf[i]
+  const rms = Math.sqrt(s / timeBuf.length)
+  level = rms
+  const db = 20 * Math.log10(rms + 1e-9)
+  const target = Math.max(0, Math.min(1, (db + 50) / 32)) // -50 dB 闭嘴，-18 dB 张满
+  mouth += (target - mouth) * (target > mouth ? 0.65 : 0.45)
+  if (performance.now() < holdClosedUntil) mouth = 0
+  if (mouth < 0.02) mouth = 0
+  analyser.getByteFrequencyData(freqBuf)
+  const bin = 48000 / analyser.fftSize
+  let lo = 0, hi = 0
+  for (let i = Math.floor(250 / bin); i < 1000 / bin; i++) lo += freqBuf[i]
+  for (let i = Math.floor(1800 / bin); i < 4000 / bin; i++) hi += freqBuf[i]
+  const w = hi / (lo + hi + 1)
+  wide += (Math.min(1, w * 2.2) - wide) * 0.3
+  if (TEST) metrics.push({ t: nowMs(), level: +rms.toFixed(4), mouth: +mouth.toFixed(3) })
+}
+if (TEST) setInterval(sampleMouth, 10) // 测试时高频采样，不依赖画面刷新
+
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r) }
+function draw(now) {
+  if (!TEST) sampleMouth()
+  g.clearRect(0, 0, W, H)
+  if (BG !== 'transparent') { g.fillStyle = BG; g.fillRect(0, 0, W, H) }
+  const S = Math.min(W, H) * 0.46
+  const cx = W / 2
+  const bob = Math.sin(now / 600) * S * 0.012 - mouth * S * 0.02
+  const cy = H * 0.46 + bob
+  if (LOOK === 'girl' || LOOK === 'mc') { (LOOK === 'mc' ? drawMc : drawGirl)(now, cx, cy, S); drawOverlay(now, cx, cy, S); return schedule() }
+  // 影子
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx, H * 0.46 + S * 0.62, S * 0.42, S * 0.06, 0, 0, Math.PI * 2); g.fill()
+  // 头顶小树苗
+  g.fillStyle = C.leafDark; rr(cx - S * 0.025, cy - S * 0.62, S * 0.05, S * 0.14, S * 0.02); g.fill()
+  g.fillStyle = C.leaf
+  g.save(); g.translate(cx - S * 0.02, cy - S * 0.6); g.rotate(-0.5 + Math.sin(now / 500) * 0.06); rr(-S * 0.17, -S * 0.05, S * 0.17, S * 0.09, S * 0.04); g.fill(); g.restore()
+  g.save(); g.translate(cx + S * 0.02, cy - S * 0.62); g.rotate(0.45 - Math.sin(now / 520) * 0.06); rr(0, -S * 0.05, S * 0.15, S * 0.08, S * 0.04); g.fill(); g.restore()
+  // 头
+  g.fillStyle = C.coral; rr(cx - S / 2, cy - S / 2, S, S, S * 0.16); g.fill()
+  g.fillStyle = 'rgba(255,255,255,.12)'; rr(cx - S / 2 + S * 0.06, cy - S / 2 + S * 0.05, S * 0.88, S * 0.16, S * 0.08); g.fill()
+  // 眼睛（会眨）
+  if (now > blinkAt + 140) blinkAt = now + 2500 + Math.random() * 3000
+  const blink = now > blinkAt ? 0.12 : 1
+  const eh = S * 0.15 * blink, ew = S * 0.11
+  g.fillStyle = C.ink
+  rr(cx - S * 0.25, cy - S * 0.1 - eh / 2, ew, eh, S * 0.03); g.fill()
+  rr(cx + S * 0.14, cy - S * 0.1 - eh / 2, ew, eh, S * 0.03); g.fill()
+  if (blink === 1) { g.fillStyle = C.white; rr(cx - S * 0.225, cy - S * 0.15, S * 0.035, S * 0.035, 3); g.fill(); rr(cx + S * 0.165, cy - S * 0.15, S * 0.035, S * 0.035, 3); g.fill() }
+  // 腮红
+  g.fillStyle = C.cheek; rr(cx - S * 0.36, cy + S * 0.06, S * 0.1, S * 0.05, S * 0.025); g.fill(); rr(cx + S * 0.26, cy + S * 0.06, S * 0.1, S * 0.05, S * 0.025); g.fill()
+  // 嘴：张合跟着声音
+  const mw = S * (0.16 + 0.1 * wide + 0.04 * mouth)
+  const mh = S * (0.025 + 0.2 * mouth)
+  const my = cy + S * 0.14
+  g.fillStyle = C.ink; rr(cx - mw / 2, my - S * 0.0125, mw, mh, Math.min(mh / 2, S * 0.05)); g.fill()
+  if (mouth > 0.25) { g.fillStyle = C.coralDark; rr(cx - mw * 0.3, my - S * 0.0125 + mh * 0.55, mw * 0.6, mh * 0.38, mh * 0.18); g.fill() }
+  drawOverlay(now, cx, cy, S)
+  schedule()
+}
+
+// ===== 女生版形象：二次元 Q 版少女，头顶一根小树苗呆毛，发夹是一块草方块 =====
+const GC = { hair: '#b892e8', hairDark: '#8a66c9', hairHi: 'rgba(255,255,255,.28)', skin: '#ffe6da', skinShade: '#f6cdbd',
+  iris: '#7a52d6', irisLight: '#c9a6ff', lash: '#3a2647', blush: 'rgba(255,128,150,.45)', mouth: '#8c2f45', tongue: '#ff8a9a',
+  top: '#ff9eb5', topDark: '#f07f9b', collar: '#fff7f2', leaf: '#5dbb63', leafDark: '#3f9a4a', grass: '#6cc24a', dirt: '#9b6b43' }
+function drawGirl(now, cx, cy, S) {
+  const sway = Math.sin(now / 700) * 0.05
+  // 影子
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, cy + S * 0.62, S * 0.4, S * 0.05, 0, 0, Math.PI * 2); g.fill()
+  // 后面的长发
+  g.fillStyle = GC.hairDark; rr(cx - S * 0.47, cy - S * 0.5, S * 0.94, S * 1.02, [S * 0.47, S * 0.47, S * 0.14, S * 0.14]); g.fill()
+  // 身体：粉色上衣 + 白领子
+  g.fillStyle = GC.top; rr(cx - S * 0.33, cy + S * 0.36, S * 0.66, S * 0.26, [S * 0.2, S * 0.2, S * 0.05, S * 0.05]); g.fill()
+  g.fillStyle = GC.skinShade; rr(cx - S * 0.065, cy + S * 0.27, S * 0.13, S * 0.13, S * 0.04); g.fill()
+  g.fillStyle = GC.collar
+  g.beginPath(); g.moveTo(cx - S * 0.16, cy + S * 0.37); g.lineTo(cx, cy + S * 0.47); g.lineTo(cx - S * 0.02, cy + S * 0.37); g.closePath(); g.fill()
+  g.beginPath(); g.moveTo(cx + S * 0.16, cy + S * 0.37); g.lineTo(cx, cy + S * 0.47); g.lineTo(cx + S * 0.02, cy + S * 0.37); g.closePath(); g.fill()
+  // 小蝴蝶结
+  g.fillStyle = GC.topDark
+  g.beginPath(); g.moveTo(cx, cy + S * 0.47); g.lineTo(cx - S * 0.06, cy + S * 0.44); g.lineTo(cx - S * 0.06, cy + S * 0.51); g.closePath(); g.fill()
+  g.beginPath(); g.moveTo(cx, cy + S * 0.47); g.lineTo(cx + S * 0.06, cy + S * 0.44); g.lineTo(cx + S * 0.06, cy + S * 0.51); g.closePath(); g.fill()
+  // 脸
+  g.fillStyle = GC.skin; g.beginPath(); g.ellipse(cx, cy + S * 0.02, S * 0.34, S * 0.33, 0, 0, Math.PI * 2); g.fill()
+  // 两侧垂下的头发，跟着轻轻晃
+  for (const side of [-1, 1]) {
+    g.save(); g.translate(cx + side * S * 0.33, cy - S * 0.12); g.rotate(side * (0.06 + sway))
+    g.fillStyle = GC.hair; rr(-S * 0.075, 0, S * 0.15, S * 0.58, [S * 0.06, S * 0.06, S * 0.075, S * 0.075]); g.fill()
+    g.restore()
+  }
+  // 刘海
+  g.fillStyle = GC.hair; g.beginPath()
+  g.moveTo(cx - S * 0.4, cy + S * 0.04)
+  g.bezierCurveTo(cx - S * 0.46, cy - S * 0.56, cx + S * 0.46, cy - S * 0.56, cx + S * 0.4, cy + S * 0.04)
+  const tips = [[0.34, -0.16], [0.27, -0.06], [0.2, -0.2], [0.1, -0.08], [0.02, -0.21], [-0.08, -0.09], [-0.17, -0.2], [-0.26, -0.07], [-0.33, -0.18]]
+  let px = 0.4, py = 0.04
+  for (const [x, y] of tips) { g.quadraticCurveTo(cx + S * (px + x) / 2, cy + S * Math.min(py, y) - S * 0.02, cx + S * x, cy + S * y); px = x; py = y }
+  g.quadraticCurveTo(cx - S * 0.38, cy - S * 0.1, cx - S * 0.4, cy + S * 0.04); g.fill()
+  // 头发高光
+  g.strokeStyle = GC.hairHi; g.lineWidth = S * 0.025; g.lineCap = 'round'
+  g.beginPath(); g.arc(cx, cy - S * 0.08, S * 0.3, Math.PI * 1.18, Math.PI * 1.42); g.stroke()
+  // 呆毛：一根小树苗
+  g.save(); g.translate(cx + S * 0.02, cy - S * 0.44); g.rotate(Math.sin(now / 500) * 0.08)
+  g.strokeStyle = GC.leafDark; g.lineWidth = S * 0.025
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(S * 0.03, -S * 0.08, 0, -S * 0.14); g.stroke()
+  g.fillStyle = GC.leaf
+  g.save(); g.translate(0, -S * 0.13); g.rotate(-0.6); g.beginPath(); g.ellipse(-S * 0.06, 0, S * 0.065, S * 0.03, 0, 0, Math.PI * 2); g.fill(); g.restore()
+  g.save(); g.translate(0, -S * 0.14); g.rotate(0.5); g.beginPath(); g.ellipse(S * 0.055, 0, S * 0.055, S * 0.026, 0, 0, Math.PI * 2); g.fill(); g.restore()
+  g.restore()
+  // 发夹：一小块草方块
+  g.save(); g.translate(cx - S * 0.28, cy - S * 0.27); g.rotate(-0.25)
+  const b = S * 0.09
+  g.fillStyle = GC.dirt; rr(-b / 2, -b / 2, b, b, b * 0.12); g.fill()
+  g.fillStyle = GC.grass; rr(-b / 2, -b / 2, b, b * 0.38, [b * 0.12, b * 0.12, 0, 0]); g.fill()
+  g.fillRect(-b / 2 + b * 0.15, -b / 2 + b * 0.3, b * 0.14, b * 0.18); g.fillRect(-b / 2 + b * 0.6, -b / 2 + b * 0.3, b * 0.14, b * 0.14)
+  g.restore()
+  // 眼睛（会眨）
+  if (now > blinkAt + 140) blinkAt = now + 2500 + Math.random() * 3000
+  const closed = now > blinkAt
+  const ey = cy + S * 0.04, ew = S * 0.105, eh = S * 0.14
+  for (const side of [-1, 1]) {
+    const ex = cx + side * S * 0.15
+    if (closed) {
+      g.strokeStyle = GC.lash; g.lineWidth = S * 0.022
+      g.beginPath(); g.arc(ex, ey - S * 0.01, ew * 0.55, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); continue
+    }
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, ew * 0.55, eh * 0.52, 0, 0, Math.PI * 2); g.fill()
+    const gr = g.createLinearGradient(ex, ey - eh / 2, ex, ey + eh / 2); gr.addColorStop(0, GC.iris); gr.addColorStop(1, GC.irisLight)
+    g.fillStyle = gr; g.beginPath(); g.ellipse(ex, ey + eh * 0.04, ew * 0.45, eh * 0.46, 0, 0, Math.PI * 2); g.fill()
+    g.fillStyle = GC.lash; g.beginPath(); g.ellipse(ex, ey + eh * 0.04, ew * 0.2, eh * 0.24, 0, 0, Math.PI * 2); g.fill()
+    g.fillStyle = '#fff'
+    g.beginPath(); g.ellipse(ex - ew * 0.16, ey - eh * 0.16, ew * 0.13, eh * 0.11, 0, 0, Math.PI * 2); g.fill()
+    g.beginPath(); g.arc(ex + ew * 0.17, ey + eh * 0.2, ew * 0.06, 0, Math.PI * 2); g.fill()
+    // 上睫毛线 + 外眼角小翘
+    g.strokeStyle = GC.lash; g.lineWidth = S * 0.026; g.lineCap = 'round'
+    g.beginPath(); g.ellipse(ex, ey, ew * 0.58, eh * 0.55, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke()
+    g.lineWidth = S * 0.016; g.beginPath(); g.moveTo(ex + side * ew * 0.5, ey - eh * 0.3); g.lineTo(ex + side * ew * 0.72, ey - eh * 0.42); g.stroke()
+  }
+  // 腮红
+  g.fillStyle = GC.blush
+  g.beginPath(); g.ellipse(cx - S * 0.22, cy + S * 0.16, S * 0.06, S * 0.03, 0, 0, Math.PI * 2); g.fill()
+  g.beginPath(); g.ellipse(cx + S * 0.22, cy + S * 0.16, S * 0.06, S * 0.03, 0, 0, Math.PI * 2); g.fill()
+  // 嘴：张合跟着声音
+  const my = cy + S * 0.2
+  if (mouth < 0.06) {
+    g.strokeStyle = GC.mouth; g.lineWidth = S * 0.016; g.lineCap = 'round'
+    g.beginPath(); g.arc(cx, my - S * 0.03, S * 0.04, Math.PI * 0.25, Math.PI * 0.75); g.stroke()
+  } else {
+    const mw = S * (0.05 + 0.05 * wide + 0.02 * mouth), mh = S * (0.02 + 0.09 * mouth)
+    g.fillStyle = GC.mouth; rr(cx - mw / 2, my - mh * 0.4, mw, mh, [mw * 0.25, mw * 0.25, mw * 0.5, mw * 0.5]); g.fill()
+    if (mouth > 0.3) { g.fillStyle = GC.tongue; g.beginPath(); g.ellipse(cx, my + mh * 0.38, mw * 0.3, mh * 0.18, 0, 0, Math.PI * 2); g.fill() }
+  }
+}
+
+// ===== 像素风女生：我的世界那种方块脸，16×16 头 + 4 行肩膀 =====
+const MC_PAL = { H: '#e9ebf3', h: '#b4b9cb', L: '#ffffff', S: '#f6d2b8', s: '#e6b496', W: '#ffffff', E: '#8a5cf6', K: '#3a3450',
+  B: '#f4a3a8', P: '#2b2b35', p: '#1c1c24', C: '#f2f2f2', X: '#8a5cf6', M: '#8c2f45', T: '#ff8a9a', G: '#6cc24a', g: '#4f9a35', D: '#9b6b43', V: '#3f9a4a', F: '#5dbb63' } // 和游戏皮肤「银发卫衣」同一套配色
+const MC_HEAD = [
+  'hHHHHHHHHHHHHHHh',
+  'HHHLLLLHHHHHHHHH',
+  'HHLLHHHHHHHHGGHH',
+  'HHHHHHHHHHHHDDHH',
+  'HHHSHHHHHHHSHHHH',
+  'HHSSSHHSSHSSSSHH',
+  'HHSSSSSSSSSSSSHH',
+  'HSSSSSSSSSSSSSSH',
+  'HSSWESSSSSSEWSSH',
+  'HSSEESSSSSSEESSH',
+  'HSBBSSSSSSSSBBSH',
+  'HSSSSSSSSSSSSSSH',
+  'HSSSSSSSSSSSSSSH',
+  'HHSSSSSSSSSSSSHH',
+  'hHsSSSSSSSSSSsHh',
+  'hHHssssssssssHHh',
+]
+const MC_BODY = [
+  'hHPPPpppppPPPPHh',
+  'hHPPPPCPPCPPPPHh',
+  'hHpPPPCPPCPPPpHh',
+  '.hpPPPPPXXPPPph.',
+]
+function drawMc(now, cx, cy, S) {
+  const px = S * 0.056, x0 = cx - px * 8, y0 = cy - S * 0.5
+  const cell = (c, r, col) => { g.fillStyle = col; g.fillRect(x0 + c * px - 0.3, y0 + r * px - 0.3, px + 0.6, px + 0.6) }
+  // 影子
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(cx - px * 8, y0 + px * 20.4, px * 16, px * 0.7)
+  // 头顶小树苗（会轻轻摆）
+  const tip = Math.sin(now / 500) > 0.3 ? 1 : 0
+  cell(8, -1, MC_PAL.V); cell(8, -2, MC_PAL.V)
+  cell(6 + tip, -3, MC_PAL.F); cell(7 + tip, -3, MC_PAL.F); cell(9 + tip, -3, MC_PAL.F); cell(10 + tip, -3, MC_PAL.F); cell(8 + tip, -4, MC_PAL.F)
+  // 头
+  MC_HEAD.forEach((row, r) => [...row].forEach((k, c) => { if (MC_PAL[k]) cell(c, r, MC_PAL[k]) }))
+  // 发夹：草方块顶上一点深绿
+  cell(13, 2, MC_PAL.g)
+  // 眨眼：眼睛换成一条睫毛线
+  if (now > blinkAt + 140) blinkAt = now + 2500 + Math.random() * 3000
+  if (now > blinkAt) { for (const c of [3, 4, 11, 12]) { cell(c, 8, MC_PAL.S); cell(c, 9, MC_PAL.K) } }
+  // 嘴：按音量分四档，一格一格张开
+  const m = mouth < 0.06 ? 0 : mouth < 0.3 ? 1 : mouth < 0.6 ? 2 : 3
+  if (m === 0) { cell(7, 12, MC_PAL.M); cell(8, 12, MC_PAL.M) }
+  else if (m === 1) { for (const c of [6, 7, 8, 9]) cell(c, 12, MC_PAL.M) }
+  else if (m === 2) { for (const c of [6, 7, 8, 9]) { cell(c, 11, MC_PAL.M); cell(c, 12, MC_PAL.M) } cell(7, 12, MC_PAL.T); cell(8, 12, MC_PAL.T) }
+  else { for (const c of [6, 7, 8, 9]) { cell(c, 11, MC_PAL.M); cell(c, 12, MC_PAL.M); cell(c, 13, MC_PAL.M) } cell(7, 13, MC_PAL.T); cell(8, 13, MC_PAL.T) }
+  // 肩膀和长发
+  MC_BODY.forEach((row, r) => [...row].forEach((k, c) => { if (MC_PAL[k]) cell(c, 16 + r, MC_PAL[k]) }))
+}
+
+// 名牌、看画面小点、任务角标、字幕：几套形象共用
+function drawOverlay(now, cx, cy, S) {
+  // 名牌
+  g.font = `700 ${Math.round(S * 0.075)}px -apple-system, "PingFang SC", sans-serif`
+  g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('Moss', cx, cy + S * 0.72)
+  // 左上角小点：绿色 = 正在看游戏画面
+  if (!TEST && !SCREEN_TEST) {
+    const r = Math.max(4, S * 0.03), fs2 = Math.max(10, Math.round(S * 0.055))
+    g.font = `600 ${fs2}px -apple-system, "PingFang SC", sans-serif`; g.textAlign = 'left'
+    g.fillStyle = videoOn ? '#5dbb63' : '#77777f'; g.beginPath(); g.arc(r * 2.2, r * 2.4, r, 0, Math.PI * 2); g.fill()
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(videoOn ? '在看画面' : '没在看画面', r * 4, r * 2.4 + fs2 * 0.36)
+    g.textAlign = 'center'
+  }
+  // 后台任务角标
+  if (task) {
+    const tx = `⛏ ${task.text}`
+    g.font = `600 ${Math.max(11, Math.round(S * 0.06))}px -apple-system, "PingFang SC", sans-serif`
+    const tw = g.measureText(tx).width + S * 0.12, th = Math.max(16, S * 0.11)
+    g.fillStyle = 'rgba(255,122,89,.95)'; rr(cx - tw / 2, cy - S * 0.805 - th * 0.72, tw, th, th / 2); g.fill()
+    g.fillStyle = C.ink; g.fillText(tx, cx, cy - S * 0.805)
+  }
+  // 字幕：谁最近说话就显示谁。玩家台词用浅蓝色，前面带「我：」
+  const pl = playerLine.text && now - playerLine.at < 6000 && playerLine.at >= subtitle.at
+  if (SHOW_SUBS && pl) {
+    const fs = Math.max(12, Math.round(S * 0.075))
+    g.font = `600 ${fs}px -apple-system, "PingFang SC", sans-serif`
+    const lines = wrap(`${playerLine.who}：${playerLine.text}`, W * 0.9)
+    lines.slice(-2).forEach((ln, i, arr) => {
+      const y = H - Math.max(8, S * 0.12) - (arr.length - 1 - i) * fs * 1.35
+      g.lineWidth = S * 0.02; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(ln, cx, y)
+      g.fillStyle = '#9ad0ff'; g.fillText(ln, cx, y)
+    })
+  } else if (SHOW_SUBS && subtitle.text && now - subtitle.at < 6000) {
+    const fs = Math.max(12, Math.round(S * 0.075))
+    g.font = `600 ${fs}px -apple-system, "PingFang SC", sans-serif`
+    const lines = wrap(subtitle.text, W * 0.9)
+    lines.slice(-2).forEach((ln, i, arr) => {
+      const y = H - Math.max(8, S * 0.12) - (arr.length - 1 - i) * fs * 1.35
+      g.lineWidth = S * 0.02; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(ln, cx, y)
+      g.fillStyle = '#fff'; g.fillText(ln, cx, y)
+    })
+  }
+}
+// 注入的台词在页面里播出来（不走口型那一路），录屏时能听到
+async function playPlayerLine(m) {
+  playerLine = { text: m.text, at: performance.now(), who: m.who || '我' }
+  try {
+    ensureAudio()
+    const buf = await ctx.decodeAudioData(await (await fetch(m.url)).arrayBuffer())
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start()
+    playerLine.at = performance.now()
+  } catch (e) { console.warn('台词播放失败', e) }
+}
+function wrap(text, maxW) {
+  const out = []; let cur = ''
+  for (const ch of text) { if (g.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch } else cur += ch }
+  if (cur) out.push(cur)
+  return out
+}
+schedule()
+
+// ===== 启动 =====
+let booted = false
+async function boot() {
+  if (booted) return
+  booted = true
+  ensureAudio()
+  if (ctx.state !== 'running') await ctx.resume()
+  connect()
+  if (USE_MIC) { try { await startMic() } catch (e) { console.warn('麦克风没打开', e); setState('麦克风没打开：地址栏左边点一下，允许麦克风后刷新。') } }
+}
+const setupEl = document.getElementById('setup'), s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), stateEl = document.getElementById('state')
+function setState(t) { stateEl.textContent = t }
+// ① 选窗口要在点击的同一时刻发起，所以先发起选择，再开声音和麦克风
+s1.onclick = async () => {
+  const pick = navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false })
+  ensureAudio(); ctx.resume()
+  boot()
+  try {
+    const st = await pick
+    pendingTrack = st.getVideoTracks()[0]
+    s1.disabled = true; s1.textContent = '① 已选好游戏窗口 ✓'; setState('')
+    onVideoConfig()
+  } catch (e) { setState('没选窗口。再点一次 ①，在列表里选 Minecraft 窗口。') }
+}
+s2.onclick = async () => {
+  if (!('documentPictureInPicture' in window)) return setState('这个浏览器不支持悬浮小窗，请用 Chrome。')
+  const p = openPip()
+  ensureAudio(); ctx.resume()
+  boot()
+  try { await p } catch (e) { setState('小窗没打开：' + e.message) }
+}
+ensureAudio()
+if (TEST || SCREEN_TEST) boot()
+else {
+  setupEl.style.display = 'flex'
+  if (ctx.state === 'running') boot()
+}
+</script>
+</body>
+</html>

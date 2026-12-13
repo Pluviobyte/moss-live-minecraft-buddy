@@ -1,0 +1,202 @@
+[
+ {
+  "mark": "04 看画面主动提醒（cautious，湖边黄昏）"
+ },
+ {
+  "session": {
+   "scenario": {
+    "preset": "cautious"
+   }
+  }
+ },
+ {
+  "mc": "tp Moss 284 66 -32"
+ },
+ {
+  "mc": "tp {P} 290 66 -32 facing entity Moss eyes"
+ },
+ {
+  "mc": "time set 11200"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:tall_grass"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give Moss regeneration 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss fire_resistance 3600 0 true"
+ },
+ {
+  "wait": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "mc": "difficulty easy"
+ },
+ {
+  "say": "Moss，我先专心玩一会儿，有事你叫我。"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 20
+ },
+ {
+  "look": [
+   600,
+   0,
+   1500
+  ]
+ },
+ {
+  "walk": "w",
+  "secs": 2
+ },
+ {
+  "mc": "execute at {P} rotated as {P} rotated ~ 0 run summon creeper ^ ^ ^8"
+ },
+ {
+  "wait": 0.5
+ },
+ {
+  "face": "creeper",
+  "ms": 500
+ },
+ {
+  "track": "creeper",
+  "secs": 14,
+  "bg": true
+ },
+ {
+  "wait": 1
+ },
+ {
+  "shot": "04-苦力怕出现"
+ },
+ {
+  "until": "Moss：|调用工具",
+  "from": "now",
+  "timeout": 14
+ },
+ {
+  "wait": 2
+ },
+ {
+  "shot": "04-看苦力怕"
+ },
+ {
+  "track": "stop"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "wait": 3
+ },
+ {
+  "look": [
+   -400,
+   0,
+   1000
+  ]
+ },
+ {
+  "mc": "execute at {P} rotated as {P} rotated ~ 0 run fill ^-1 ^-1 ^3 ^1 ^-1 ^5 minecraft:lava"
+ },
+ {
+  "look": [
+   0,
+   200,
+   600
+  ]
+ },
+ {
+  "wait": 0.5
+ },
+ {
+  "shot": "04-岩浆"
+ },
+ {
+  "walk": "w",
+  "secs": 0.5
+ },
+ {
+  "until": "Moss：|调用工具",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "walk": "s",
+  "secs": 0.8
+ },
+ {
+  "wait": 3
+ },
+ {
+  "mc": "execute at {P} rotated as {P} rotated ~ 0 run fill ^-2 ^-1 ^1 ^2 ^-1 ^7 minecraft:grass_block replace minecraft:lava"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:fire"
+ },
+ {
+  "look": [
+   0,
+   -200,
+   600
+  ]
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "wait": 2
+ },
+ {
+  "session": {
+   "scenario": {
+    "preset": "eager"
+   }
+  }
+ }
+]

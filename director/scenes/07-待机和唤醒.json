@@ -1,0 +1,61 @@
+[
+ {
+  "mark": "07 待机和语音唤醒"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "effect give {P} resistance 1200 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 1200 1 true"
+ },
+ {
+  "mc": "time set 1000"
+ },
+ {
+  "session": {
+   "idle_timeout_s": 10,
+   "wake_policy": {
+    "type": "speech"
+   }
+  }
+ },
+ {
+  "say": "Moss，我去倒杯水，等我一下。"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 30
+ },
+ {
+  "until": "（待机）",
+  "timeout": 40
+ },
+ {
+  "wait": 5
+ },
+ {
+  "say": "Moss，我回来了。我们刚才说到哪了？"
+ },
+ {
+  "until": "（唤醒）",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "session": {
+   "idle_timeout_s": 0
+  }
+ },
+ {
+  "mark": "结束"
+ }
+]

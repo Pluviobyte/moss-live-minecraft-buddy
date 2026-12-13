@@ -1,0 +1,11 @@
+{
+  "name": "moss-demo-cards",
+  "private": true,
+  "description": "视频里用到的品牌卡、架构图、代码和终端动画，HTML 写成，无头浏览器逐帧录成视频",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

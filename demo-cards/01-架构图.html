@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>.title{top:44px}</style>
+<style>
+.node{position:absolute;opacity:0}
+.cap{position:absolute;left:0;right:0;text-align:center;font-size:30px;font-weight:600}
+.cap small{display:block;font-size:22px;color:var(--mut);font-weight:500;margin-top:6px}
+#game{left:80px;top:290px;width:560px}
+#game .win{position:relative;width:560px;height:360px}
+#game img{width:100%;height:316px;object-fit:cover;object-position:center 40%;display:block}
+#game .cap{top:380px}
+#moss{left:700px;top:190px;width:520px}
+#moss .card{position:relative;width:520px;height:250px;border-radius:22px;background:#24201E;border:2px solid var(--acc);box-shadow:0 0 0 8px rgba(236,133,88,.08),0 30px 80px rgba(0,0,0,.5);padding:28px 30px}
+#moss .hd{display:flex;align-items:center;gap:22px}
+#moss .hd img{width:96px;height:96px;border-radius:22px}
+#moss .nm{font-size:42px;font-weight:700}
+#moss .tag{display:inline-block;margin-top:8px;font-size:22px;color:#1b1410;background:var(--acc);border-radius:8px;padding:3px 12px;font-weight:600}
+#moss .row{display:flex;gap:14px;margin-top:26px}
+#moss .pill{flex:1;border:1px solid #4A403A;border-radius:12px;padding:12px 14px;font-size:22px;color:var(--ink);background:#2C2623;opacity:0}
+#moss .pill b{color:var(--acc);font-weight:600;margin-right:6px}
+#bridge{left:745px;top:650px;width:430px}
+#bridge .win{position:relative;width:430px;height:150px}
+#bridge .body{padding:16px 20px;font-size:19px;line-height:1.55;color:#CFCAC1}
+#bridge .body .c{color:var(--acc)}
+#bridge .cap{top:162px}
+#avatar{left:1460px;top:150px;width:280px}
+#avatar img{width:280px;display:block;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+#avatar .cap{top:392px}
+#bot{left:1330px;top:590px;width:500px}
+#bot .win{position:relative;width:500px;height:280px}
+#bot img{width:100%;height:236px;object-fit:cover;object-position:55% 40%;display:block}
+#bot .cap{top:294px}
+svg{position:absolute;left:0;top:0}
+.lab{position:absolute;font-size:23px;font-weight:600;color:var(--ink);background:#26262B;border:1px solid #44444B;border-radius:10px;padding:6px 14px;opacity:0;white-space:nowrap;transform:translate(-50%,-50%)}
+.lab.o{color:#1b1410;background:var(--acc);border-color:var(--acc)}
+</style></head><body>
+<div class="title" id="ttl">Moss 是怎么<b>搭起来</b>的</div>
+<svg width="1920" height="1080" id="svg">
+ <defs><marker id="ah" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L10,6 L1,11 z" fill="#EC8558"/></marker>
+ <marker id="ahm" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L10,6 L1,11 z" fill="#9A958D"/></marker></defs>
+ <path id="e1" d="M640,410 C672,410 668,320 700,320" />
+ <path id="e2" d="M1220,315 C1330,315 1350,300 1460,300" />
+ <path id="e3" d="M925,440 L925,650" />
+ <path id="e4" d="M1175,730 C1250,730 1260,740 1330,740" />
+ <path id="e5" d="M995,650 L995,440" />
+</svg>
+<div class="node" id="game"><div class="win"><div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name">Minecraft 1.21.11</span></div><img src="assets/game-moss.jpg"></div><div class="cap">玩家的游戏画面<small>小窗共享给 MOSS</small></div></div>
+<div class="node" id="moss"><div class="card"><div class="hd"><img src="assets/moss-live-icon.png"><div><div class="nm">MOSS-Live 1.1</div><span class="tag">全双工 · 边听边说</span></div></div>
+ <div class="row"><div class="pill" id="p1"><b>前台</b>听、看、说话</div><div class="pill" id="p2"><b>后台</b>调用工具干活</div></div></div></div>
+<div class="node" id="bridge"><div class="win"><div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name">中转程序</span></div>
+ <div class="body mono"><div>调用工具 <span class="c">build_hut</span></div><div>任务结束 小屋盖好了</div></div></div><div class="cap">中转程序<small>把工具调用翻译成游戏动作</small></div></div>
+<div class="node" id="avatar"><img src="assets/avatar-win2.png"><div class="cap">副屏上的 Moss<small>跟着声音动嘴</small></div></div>
+<div class="node" id="bot"><div class="win"><div class="bar"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><span class="name">Minecraft 1.21.11</span></div><img src="assets/game-hut.jpg"></div><div class="cap">游戏里的 Moss<small>Mineflayer 机器人，真的在砍树盖房</small></div></div>
+<div class="lab" id="l1" style="left:640px;top:268px">画面 + 语音</div>
+<div class="lab" id="l2" style="left:1340px;top:258px">语音</div>
+<div class="lab o" id="l3" style="left:925px;top:548px">调用 build_hut</div>
+<div class="lab" id="l5" style="left:1110px;top:590px">干完回报</div>
+<div class="lab" id="l4" style="left:1252px;top:800px">游戏指令</div>
+<script>
+const $ = (id) => document.getElementById(id)
+const cl = (x) => Math.max(0, Math.min(1, x))
+const ease = (x) => { x = cl(x); return 1 - Math.pow(1 - x, 3) }
+const prog = (t, a, d) => ease((t - a) / d)
+window.DUR = (window.OPT && window.OPT.dur) || 16
+// 出场时间（秒）
+const T = { ttl: 0, game: 0.4, moss: 1.2, e1: 2.2, l1: 2.6, p1: 3.2, avatar: 4.0, e2: 4.4, l2: 4.8, p2: 6.2, bridge: 6.6, e3: 7.0, l3: 7.4, bot: 8.6, e4: 9.0, l4: 9.4, e5: 11.0, l5: 11.4 }
+if (window.OPT && window.OPT.T) Object.assign(T, window.OPT.T)
+const edges = ['e1', 'e2', 'e3', 'e4', 'e5']
+const svg = $('svg'), NS = 'http://www.w3.org/2000/svg'
+const dots = {}
+for (const e of edges) {
+  const p = $(e), L = p.getTotalLength()
+  const muted = e === 'e5'
+  p.setAttribute('fill', 'none'); p.setAttribute('stroke', muted ? '#9A958D' : '#EC8558'); p.setAttribute('stroke-width', '4')
+  p.setAttribute('stroke-linecap', 'round'); p.setAttribute('marker-end', muted ? 'url(#ahm)' : 'url(#ah)')
+  if (muted) p.setAttribute('stroke-dasharray', '10 10')
+  p.L = L
+  dots[e] = [0, 1, 2].map(() => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 7); c.setAttribute('fill', muted ? '#F3EEE6' : '#FFD2BC'); svg.appendChild(c); return c })
+}
+window.render = (t) => {
+  const pop = (id, a) => { const k = prog(t, T[a || id], 0.6); const el = $(id); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 24}px)` }
+  pop('ttl'); ['game', 'moss', 'bridge', 'avatar', 'bot'].forEach((n) => pop(n))
+  for (const id of ['p1', 'p2']) { const k = prog(t, T[id], 0.5); $(id).style.opacity = k; $(id).style.borderColor = k > 0 && t < T[id] + 1.6 ? '#EC8558' : '#4A403A' }
+  for (const id of ['l1', 'l2', 'l3', 'l4', 'l5']) { const k = prog(t, T[id], 0.4); $(id).style.opacity = k; $(id).style.transform = `translate(-50%,-50%) scale(${0.8 + 0.2 * k})` }
+  for (const e of edges) {
+    const p = $(e), k = prog(t, T[e], 0.8)
+    if (e !== 'e5') { p.style.strokeDasharray = p.L; p.style.strokeDashoffset = p.L * (1 - k) }
+    else p.style.opacity = k
+    p.setAttribute('marker-end', k > 0.95 ? (e === 'e5' ? 'url(#ahm)' : 'url(#ah)') : '')
+    dots[e].forEach((c, i) => {
+      if (k < 1) { c.style.opacity = 0; return }
+      const ph = ((t - T[e] - 0.8) * 0.55 + i / 3) % 1
+      const pt = p.getPointAtLength(ph * p.L); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y)
+      c.style.opacity = Math.min(1, Math.sin(ph * Math.PI) * 1.6)
+    })
+  }
+  // 小屋那一步：bridge 里的两行依次出现
+  const lines = $('bridge').querySelectorAll('.body div')
+  lines[0].style.opacity = prog(t, T.l3, 0.3); lines[1].style.opacity = prog(t, T.l5, 0.3)
+}
+window.render(0)
+</script></body></html>

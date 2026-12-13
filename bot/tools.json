@@ -1,0 +1,10 @@
+[
+  {"type": "function", "function": {"name": "follow_player", "description": "让游戏里的 AI 角色一直跟着玩家走，直到叫停或换别的任务。", "parameters": {"type": "object", "properties": {"player": {"type": "string", "description": "玩家游戏名；不填就跟最近的玩家"}}}}},
+  {"type": "function", "function": {"name": "come_here", "description": "让 AI 角色走到玩家身边。", "parameters": {"type": "object", "properties": {"player": {"type": "string", "description": "玩家游戏名；不填就找最近的玩家"}}}}},
+  {"type": "function", "function": {"name": "collect_wood", "description": "让 AI 角色去附近砍树，收集指定数量的原木。后台进行，完成后会发 task_done 事件。", "parameters": {"type": "object", "properties": {"count": {"type": "integer", "minimum": 1, "maximum": 64, "description": "要砍多少根原木，默认 16"}}}}},
+  {"type": "function", "function": {"name": "build_hut", "description": "让 AI 角色在附近平地盖一间 5×5 的木板小屋，门朝北。木头不够会先自己去砍树。后台进行，完成后会发 task_done 事件。", "parameters": {"type": "object", "properties": {}}}},
+  {"type": "function", "function": {"name": "fight_monster", "description": "让 AI 角色去打附近 32 格内的敌对生物（僵尸、骷髅、苦力怕等）。", "parameters": {"type": "object", "properties": {}}}},
+  {"type": "function", "function": {"name": "get_food", "description": "让 AI 角色去打附近的猪、牛、羊、鸡弄肉，再走回玩家身边把吃的扔给玩家。玩家说饿了、要吃的、饱食度低时用。后台进行，完成后汇报。", "parameters": {"type": "object", "properties": {"count": {"type": "integer", "minimum": 1, "maximum": 8, "description": "要弄几块肉，默认 3"}, "player": {"type": "string", "description": "玩家游戏名；不填就给最近的玩家"}}}}},
+  {"type": "function", "function": {"name": "stop_task", "description": "让 AI 角色马上停下手上的事。", "parameters": {"type": "object", "properties": {}}}},
+  {"type": "function", "function": {"name": "get_status", "description": "查看 AI 角色的状态：位置、血量、背包、正在做什么、附近的玩家和怪、是不是晚上。", "parameters": {"type": "object", "properties": {}}}}
+]

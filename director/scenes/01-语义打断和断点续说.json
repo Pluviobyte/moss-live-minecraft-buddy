@@ -1,0 +1,64 @@
+[
+ {
+  "mark": "01 语义打断 + 断点续说"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "effect give {P} resistance 1200 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 1200 1 true"
+ },
+ {
+  "mc": "time set 14000"
+ },
+ {
+  "say": "Moss，跟我讲讲铁镐怎么做吧，从挖铁矿开始讲。"
+ },
+ {
+  "until": "Moss 开始说话",
+  "timeout": 20
+ },
+ {
+  "wait": 6
+ },
+ {
+  "mc": "execute at {P} run summon zombie ^ ^ ^-4"
+ },
+ {
+  "say": "等一下！后面有僵尸！"
+ },
+ {
+  "until": "被打断|被中止",
+  "timeout": 8
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "wait": 4
+ },
+ {
+  "mc": "execute at {P} run kill @e[type=zombie,distance=..40]"
+ },
+ {
+  "say": "好了，解决了。你刚才铁镐讲到哪了？接着说。"
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 20
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 60
+ },
+ {
+  "mark": "结束"
+ }
+]

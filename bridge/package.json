@@ -1,0 +1,15 @@
+{
+  "name": "moss-mc-app",
+  "private": true,
+  "type": "module",
+  "description": "MOSS-Live 1.1 接我的世界 AI 搭子：中转程序 + 副屏 2D 形象",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

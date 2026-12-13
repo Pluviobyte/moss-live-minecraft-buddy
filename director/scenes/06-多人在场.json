@@ -1,0 +1,57 @@
+[
+ {
+  "mark": "06 旁人聊天不接话，问它才答"
+ },
+ {
+  "mc": "weather clear"
+ },
+ {
+  "mc": "effect give {P} resistance 1200 4 true"
+ },
+ {
+  "mc": "effect give {P} saturation 1200 1 true"
+ },
+ {
+  "mc": "time set 11500"
+ },
+ {
+  "say": "哎，你晚上想吃什么？",
+  "who": "朋友"
+ },
+ {
+  "wait": 1
+ },
+ {
+  "say": "随便吧，你点就行。"
+ },
+ {
+  "wait": 1
+ },
+ {
+  "say": "那我点麻辣烫了啊，要不要加辣？",
+  "who": "朋友"
+ },
+ {
+  "wait": 1
+ },
+ {
+  "say": "微辣吧，别太辣。"
+ },
+ {
+  "mark": "旁人聊天结束，看 Moss 有没有插话"
+ },
+ {
+  "wait": 8
+ },
+ {
+  "say": "Moss，天是不是快黑了？"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "mark": "结束"
+ }
+]

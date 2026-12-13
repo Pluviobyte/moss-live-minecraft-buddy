@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+.title{top:70px;font-size:64px}
+.panel{position:absolute;top:210px;width:640px;height:640px;display:flex;flex-direction:column;align-items:center}
+#pw{left:280px}#pp{left:1000px}
+.dev{height:380px;display:flex;align-items:flex-end;justify-content:center}
+.arrows{margin-top:36px;display:flex;flex-direction:column;gap:14px;width:420px}
+.ar{height:46px;display:flex;align-items:center;gap:14px;font-size:26px;color:var(--mut)}
+.ar .ln{flex:1;height:6px;border-radius:3px;background:#3A3A40;position:relative;overflow:hidden}
+.ar .ln i{position:absolute;top:0;bottom:0;width:30%;background:var(--acc);border-radius:3px}
+.ar.on{color:var(--ink)}
+.lab{margin-top:26px;font-size:54px;font-weight:800}
+.lab small{display:block;text-align:center;font-size:28px;color:var(--mut);font-weight:500;margin-top:6px}
+#single{position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center}
+#single .big{font-size:76px;font-weight:800;margin-top:40px}
+#single .big b{color:var(--acc)}
+#single .sub{font-size:38px;color:var(--mut);margin-top:18px}
+#moss{position:absolute;left:0;right:0;top:190px;display:flex;flex-direction:column;align-items:center}
+#moss .hd{display:flex;align-items:center;gap:30px}
+#moss .hd img{width:130px;height:130px;border-radius:30px}
+#moss .nm{font-size:78px;font-weight:800}
+#moss .def{margin-top:30px;font-size:46px;font-weight:700}
+#moss .def b{color:var(--acc)}
+#moss .row{display:flex;gap:30px;margin-top:70px}
+#moss .chip{font-size:52px;font-weight:800;padding:26px 54px;border-radius:22px;background:#26221F;border:3px solid var(--acc)}
+#moss .lis{margin-top:40px;font-size:36px;color:var(--mut)}
+</style></head><body>
+<div class="title" id="ttl"></div>
+<div id="single">
+ <svg id="wt1" width="230" height="400" viewBox="0 0 230 400"></svg>
+ <div class="big">AI 陪玩，像<b>对讲机</b></div>
+ <div class="sub" id="s1sub">它说话的时候，你插不上嘴</div>
+</div>
+<div class="panel" id="pw"><div class="dev"><svg id="wt2" width="190" height="330" viewBox="0 0 230 400"></svg></div>
+ <div class="arrows"><div class="ar" id="w1">我说<div class="ln"><i></i></div></div><div class="ar" id="w2">它说<div class="ln"><i></i></div></div></div>
+ <div class="lab">半双工<small>同一时刻，只能一个人说</small></div></div>
+<div class="panel" id="pp"><div class="dev"><svg width="190" height="360" viewBox="0 0 190 360">
+  <rect x="8" y="4" width="174" height="352" rx="34" fill="#2B2B30" stroke="#55555C" stroke-width="4"/>
+  <rect x="20" y="16" width="150" height="328" rx="24" fill="#111114"/>
+  <rect x="68" y="26" width="54" height="16" rx="8" fill="#2B2B30"/>
+  
+  <g transform="translate(95,262)"><circle r="30" fill="#EC5F5F"/><path d="M-15,-2 q15,-12 30,0 l-4,8 l-7,-4 q-4,-2 -8,0 l-7,4 z" fill="#fff"/></g>
+  <text x="95" y="120" text-anchor="middle" fill="#F3EEE6" font-size="22" font-family="PingFang SC">通话中</text>
+  <text x="95" y="152" text-anchor="middle" fill="#9A958D" font-size="18" font-family="Menlo">02:15</text>
+ </svg></div>
+ <div class="arrows"><div class="ar on" id="p1">我说<div class="ln"><i></i></div></div><div class="ar on" id="p2">它说<div class="ln"><i></i></div></div></div>
+ <div class="lab">全双工<small>两边同时说、同时听</small></div></div>
+<div id="moss"><div class="hd"><img src="assets/moss-live-icon.png"><div class="nm">MOSS-Live</div></div>
+ <div class="def">全双工的<b>实时交互系统</b></div>
+ <div class="lis" id="lis">说话的同时，一直在听</div>
+ <div class="row"><div class="chip" id="k0">接话</div><div class="chip" id="k1">等你</div><div class="chip" id="k2">停下来</div></div></div>
+<script>
+// 对讲机：照常见手持对讲机画（天线、喇叭网、小屏、PTT 侧键）
+const WT = `<rect x="150" y="10" width="22" height="110" rx="10" fill="#3A3A40"/>
+<rect x="30" y="90" width="170" height="300" rx="30" fill="#2B2B30" stroke="#55555C" stroke-width="4"/>
+<rect x="18" y="170" width="14" height="70" rx="6" fill="#EC8558"/>
+<rect x="58" y="120" width="114" height="60" rx="8" fill="#1A1A1E" stroke="#55555C" stroke-width="2"/>
+<text x="115" y="160" text-anchor="middle" fill="#F3EEE6" font-size="26" font-family="Menlo">CH 01</text>
+${[0,1,2,3,4,5].map(i => `<rect x="62" y="${210 + i * 22}" width="106" height="10" rx="5" fill="#1C1C20"/>`).join('')}
+<circle cx="80" cy="360" r="10" fill="#3A3A40"/><circle cx="150" cy="360" r="10" fill="#3A3A40"/>`
+document.getElementById('wt1').innerHTML = WT; document.getElementById('wt2').innerHTML = WT
+const O = window.OPT || {}
+// 默认值按配音：单元 3（0–7.4）、4（7.4–15.75）、5（15.75–25.76）
+const T = Object.assign({ s1: 0, s1sub: 3.7, split: 7.4, phone: 11.9, moss: 15.75, lis: 18.2, k0: 22.45, k1: 23.17, k2: 23.77 }, O.T || {})
+window.DUR = O.dur || 25.8
+const cl = (x) => Math.max(0, Math.min(1, x)), ease = (x) => 1 - Math.pow(1 - cl(x), 3)
+const $ = (id) => document.getElementById(id)
+const show = (id, t, a, b = 1e9, dy = 24) => { const k = Math.min(ease((t - a) / 0.5), 1 - ease((t - b) / 0.35)); const el = $(id); el.style.opacity = k; el.style.transform = `translateY(${(1 - Math.min(1, ease((t - a) / 0.5))) * dy}px)` }
+window.render = (t) => {
+  show('single', t, T.s1, T.split); show('s1sub', t, T.s1sub)
+  show('pw', t, T.split, T.moss); show('pp', t, T.phone, T.moss)
+  show('moss', t, T.moss); show('lis', t, T.lis)
+  ;['k0', 'k1', 'k2'].forEach((k) => { const a = T[k]; const e = ease((t - a) / 0.35); $(k).style.opacity = e; $(k).style.transform = `scale(${0.8 + 0.2 * e})` })
+  // 对讲机：两条轮流亮；电话：两条一起流动
+  const turn = Math.floor((t - T.split) / 1.2) % 2
+  ;[['w1', turn === 0], ['w2', turn === 1]].forEach(([id, on]) => { $(id).classList.toggle('on', on); $(id).querySelector('i').style.opacity = on ? 1 : 0; $(id).querySelector('i').style.left = `${((t * 0.9) % 1) * 100 - 30}%` })
+  ;['p1', 'p2'].forEach((id, i) => { const el = $(id).querySelector('i'); const ph = ((t * 0.9) % 1) * 130 - 30; el.style.left = (i ? 100 - ph - 30 : ph) + '%' })
+}
+window.render(0)
+</script></body></html>

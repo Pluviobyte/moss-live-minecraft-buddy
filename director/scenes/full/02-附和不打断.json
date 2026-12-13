@@ -1,0 +1,169 @@
+[
+ {
+  "mark": "02 附和不打断 + 换问题 + 看手里（向日葵平原，正午）"
+ },
+ {
+  "mc": "tp Moss -1409 111 1372"
+ },
+ {
+  "mc": "tp {P} -1404 111 1371 facing entity Moss eyes"
+ },
+ {
+  "mc": "time set 6000"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:tall_grass"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give Moss regeneration 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss fire_resistance 3600 0 true"
+ },
+ {
+  "wait": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "shot": "02-向日葵平原"
+ },
+ {
+  "say": "Moss，第一天晚上怎么安全过夜？详细说说。"
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "track": "Moss",
+  "secs": 6,
+  "bg": true
+ },
+ {
+  "wait": 5
+ },
+ {
+  "track": "stop"
+ },
+ {
+  "walk": "a",
+  "secs": 1.2
+ },
+ {
+  "face": "Moss",
+  "ms": 600
+ },
+ {
+  "say": "嗯嗯。"
+ },
+ {
+  "wait": 4
+ },
+ {
+  "look": [
+   500,
+   -60,
+   1400
+  ]
+ },
+ {
+  "wait": 1
+ },
+ {
+  "face": "Moss",
+  "ms": 1200
+ },
+ {
+  "say": "对对对。"
+ },
+ {
+  "wait": 3
+ },
+ {
+  "shot": "02-附和后还在说"
+ },
+ {
+  "say": "等一下，我想换个问题。"
+ },
+ {
+  "until": "被打断|被中止|Moss 说完了",
+  "from": "now",
+  "timeout": 8
+ },
+ {
+  "mc": "item replace entity {P} weapon.mainhand with minecraft:diamond_pickaxe"
+ },
+ {
+  "look": [
+   0,
+   120,
+   500
+  ]
+ },
+ {
+  "wait": 1
+ },
+ {
+  "say": "你看看我手里现在拿的是什么？"
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "shot": "02-看手里"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 30
+ },
+ {
+  "face": "Moss",
+  "ms": 800
+ },
+ {
+  "wait": 2
+ }
+]

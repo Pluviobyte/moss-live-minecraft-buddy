@@ -1,0 +1,132 @@
+[
+ {
+  "mark": "07 待机和唤醒（樱花林）"
+ },
+ {
+  "mc": "tp Moss -1381 112 1314"
+ },
+ {
+  "mc": "tp {P} -1376 113 1314 facing entity Moss eyes"
+ },
+ {
+  "mc": "time set 4000"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:tall_grass"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give Moss regeneration 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss fire_resistance 3600 0 true"
+ },
+ {
+  "wait": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "shot": "07-樱花林"
+ },
+ {
+  "session": {
+   "idle_timeout_s": 10,
+   "wake_policy": {
+    "type": "speech"
+   }
+  }
+ },
+ {
+  "say": "Moss，我去倒杯水，等我一下。"
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 20
+ },
+ {
+  "look": [
+   700,
+   40,
+   3000
+  ]
+ },
+ {
+  "until": "（待机）",
+  "timeout": 40
+ },
+ {
+  "shot": "07-待机"
+ },
+ {
+  "wait": 5
+ },
+ {
+  "face": "Moss",
+  "ms": 1200
+ },
+ {
+  "say": "Moss，我回来了。我们刚才说到哪了？"
+ },
+ {
+  "until": "（唤醒）",
+  "from": "say",
+  "timeout": 15
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 40
+ },
+ {
+  "session": {
+   "idle_timeout_s": 0
+  }
+ },
+ {
+  "mark": "结束"
+ }
+]

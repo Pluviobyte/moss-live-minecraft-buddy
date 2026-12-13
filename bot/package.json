@@ -1,0 +1,15 @@
+{
+  "name": "moss-mc-buddy",
+  "private": true,
+  "type": "module",
+  "description": "我的世界 AI 搭子：游戏里的 AI 角色，给 MOSS-Live 调用的本地接口",
+  "scripts": {
+    "start": "node bot.mjs"
+  },
+  "dependencies": {
+    "mineflayer": "^4.39.0",
+    "mineflayer-collectblock": "^1.6.0",
+    "mineflayer-pathfinder": "^2.4.5",
+    "vec3": "^0.2.0"
+  }
+}

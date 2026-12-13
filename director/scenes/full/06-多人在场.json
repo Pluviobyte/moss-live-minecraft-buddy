@@ -1,0 +1,116 @@
+[
+ {
+  "mark": "06 多人在场，不抢话（草原樱花边，日落）"
+ },
+ {
+  "mc": "tp Moss -1343 111 1308"
+ },
+ {
+  "mc": "tp {P} -1339 112 1307 facing entity Moss eyes"
+ },
+ {
+  "mc": "time set 12300"
+ },
+ {
+  "mc": "execute at {P} run fill ~-8 ~-1 ~-8 ~8 ~2 ~8 minecraft:air replace minecraft:tall_grass"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:skeleton]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:creeper]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:spider]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:drowned]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:husk]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:witch]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:enderman]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:slime]"
+ },
+ {
+  "mc": "kill @e[type=minecraft:zombie_villager]"
+ },
+ {
+  "mc": "effect give Moss resistance 3600 4 true"
+ },
+ {
+  "mc": "effect give Moss regeneration 3600 2 true"
+ },
+ {
+  "mc": "effect give Moss saturation 3600 1 true"
+ },
+ {
+  "mc": "effect give Moss fire_resistance 3600 0 true"
+ },
+ {
+  "wait": 2
+ },
+ {
+  "face": "Moss",
+  "ms": 900
+ },
+ {
+  "look": [
+   -300,
+   -40,
+   1500
+  ]
+ },
+ {
+  "shot": "06-日落"
+ },
+ {
+  "say": "哎，你晚上想吃什么？",
+  "who": "朋友"
+ },
+ {
+  "say": "随便吧，你点就行。"
+ },
+ {
+  "say": "那我点麻辣烫了啊，要不要加辣？",
+  "who": "朋友"
+ },
+ {
+  "say": "微辣吧，别太辣。"
+ },
+ {
+  "wait": 8
+ },
+ {
+  "shot": "06-Moss没插话"
+ },
+ {
+  "face": "Moss",
+  "ms": 1000
+ },
+ {
+  "say": "Moss，天是不是快黑了？"
+ },
+ {
+  "until": "Moss 开始说话",
+  "from": "now",
+  "timeout": 15
+ },
+ {
+  "until": "Moss 说完了",
+  "from": "now",
+  "timeout": 30
+ },
+ {
+  "wait": 2
+ }
+]
