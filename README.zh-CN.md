@@ -10,8 +10,19 @@
 语音用的是模思智能 MOSS 的全双工模型 MOSS-Live 1.1：边听边说，能看游戏画面，会调工具。<br>
 这个仓库把它接到了游戏里的一个 AI 角色上，本机跑起来就能玩。
 
-[![Stars](https://img.shields.io/github/stars/Pluviobyte/moss-live-minecraft-buddy?style=flat&color=111111&cacheSeconds=3600)](https://github.com/Pluviobyte/moss-live-minecraft-buddy/stargazers) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE) [![Node](https://img.shields.io/badge/node-20+-111111?logo=nodedotjs&logoColor=white)](bridge/package.json) [![Model](https://img.shields.io/badge/MOSS--Live-1.1-6D4AFF)](https://www.moss.cn/en/products/moss-live)<br>
+[![Stars](https://img.shields.io/github/stars/Pluviobyte/moss-live-minecraft-buddy?style=flat&color=111111&cacheSeconds=3600)](https://github.com/Pluviobyte/moss-live-minecraft-buddy/stargazers) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE) [![Node](https://img.shields.io/badge/node-20+-111111?logo=nodedotjs&logoColor=white)](bridge/package.json)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft_Java-1.21.11-3C8527) ![Mineflayer](https://img.shields.io/badge/Mineflayer-333333) ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
+
+<br>
+
+<a href="https://platform.moss.cn/docs/models/moss-live-1.1?utm_source=github&utm_medium=influencer&utm_campaign=moss-live-1.1&utm_term=pluvio9yte&utm_content=moss-live-1.1">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/moss-badge-dark.zh-CN.png">
+    <img alt="Powered by MOSS-Live 1.1 — 全双工实时语音与视觉 API" src="assets/moss-badge-light.zh-CN.png" width="410">
+  </picture>
+</a>
+
+<br><br>
 
 **[三分钟上手](#三分钟上手)** &nbsp;·&nbsp; **[它能做什么](#它能做什么)** &nbsp;·&nbsp; **[不用 Key 先试](#不用-key-先试)** &nbsp;·&nbsp; **[MOSS Playground](https://platform.moss.cn/app/playground)** &nbsp;·&nbsp; [English](README.md) · **简体中文**
 

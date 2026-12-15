@@ -10,8 +10,19 @@
 The voice runs on MOSS-Live 1.1, a full-duplex model from MOSS (模思智能). It listens while it talks, watches the game and calls tools.<br>
 This repo wires it to an in-game bot. Run it locally and play.
 
-[![Stars](https://img.shields.io/github/stars/Pluviobyte/moss-live-minecraft-buddy?style=flat&color=111111&cacheSeconds=3600)](https://github.com/Pluviobyte/moss-live-minecraft-buddy/stargazers) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE) [![Node](https://img.shields.io/badge/node-20+-111111?logo=nodedotjs&logoColor=white)](bridge/package.json) [![Model](https://img.shields.io/badge/MOSS--Live-1.1-6D4AFF)](https://www.moss.cn/en/products/moss-live)<br>
+[![Stars](https://img.shields.io/github/stars/Pluviobyte/moss-live-minecraft-buddy?style=flat&color=111111&cacheSeconds=3600)](https://github.com/Pluviobyte/moss-live-minecraft-buddy/stargazers) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE) [![Node](https://img.shields.io/badge/node-20+-111111?logo=nodedotjs&logoColor=white)](bridge/package.json)<br>
 ![Minecraft](https://img.shields.io/badge/Minecraft_Java-1.21.11-3C8527) ![Mineflayer](https://img.shields.io/badge/Mineflayer-333333) ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
+
+<br>
+
+<a href="https://platform.moss.cn/docs/models/moss-live-1.1?utm_source=github&utm_medium=influencer&utm_campaign=moss-live-1.1&utm_term=pluvio9yte&utm_content=moss-live-1.1">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/moss-badge-dark.png">
+    <img alt="Powered by MOSS-Live 1.1 — Full-Duplex Voice & Vision API" src="assets/moss-badge-light.png" width="410">
+  </picture>
+</a>
+
+<br><br>
 
 **[Quick start](#quick-start)** &nbsp;·&nbsp; **[What it does](#what-it-does)** &nbsp;·&nbsp; **[Try it without a key](#try-it-without-a-key)** &nbsp;·&nbsp; **[MOSS Playground](https://platform.moss.cn/app/playground)** &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
